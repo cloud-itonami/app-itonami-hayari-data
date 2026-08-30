@@ -10,4 +10,11 @@ corpus/** annex.largefiles=anything
 # 小さいメタデータは git に置く（annex 化すると内容未取得の clone で読めなくなる）。
 README.md      annex.largefiles=nothing
 manifest.edn   annex.largefiles=nothing
+catalog.edn    annex.largefiles=nothing
+bin/**         annex.largefiles=nothing
 .gitattributes annex.largefiles=nothing
+
+# ⚠ この列挙は省略できない。text2git の既定は「us-ascii でなければ annex」で、
+# ここのメタデータは日本語 UTF-8 なので **既定では annex される**。annex 化された
+# catalog.edn は content 未取得の clone では symlink にしか見えず、出所を読むために
+# 実体の取得が要る —— 出所の記録が custody に依存したら、記録の意味が無い。

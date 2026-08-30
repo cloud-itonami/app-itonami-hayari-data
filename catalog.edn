@@ -1,0 +1,198 @@
+;; catalog.edn — where the bytes in this dataset came from, and under what terms.
+;;
+;; This repository exists because "upstream promises nothing" (README reason 1)
+;; and because "the bytes as observed" differ from "the answer upstream gives
+;; today" (reason 2). Both are provenance claims. Until this file existed the
+;; dataset recorded no upstream endpoint at all: to learn where a byte in raw/
+;; came from you had to go read cloud-itonami/hayari's source, at whatever
+;; commit it happened to be at. That is a live coupling to a repo this one
+;; explicitly says it does not depend on ("正本はこちらではない" is about
+;; collection logic, not about the provenance of the bytes).
+;;
+;; Every :source/url below was fetched on :catalog/verified-on and returned its
+;; :source/expect-status, and every :source/expect-quotes string was found in
+;; the returned payload. Re-check with:
+;;
+;;     nbb bin/verify_sources.cljs
+;;
+;; A citation that still resolves but no longer SAYS the thing fails, which is
+;; the point: these quotes are load-bearing, not decorative.
+
+{:catalog/id          "cloud-itonami/hayari-data#sources"
+ :catalog/verified-on "2026-08-30"
+ :catalog/verifier    "bin/verify_sources.cljs"
+
+ ;; The Analytics API access policy (:aqs/access-policy below) states that
+ ;; requests without a User-Agent "may be blocked without notice", so the
+ ;; verifier sends the collector's own UA rather than curl's default.
+ :catalog/user-agent  "hayari-observatory/0.1 (+https://github.com/cloud-itonami/hayari)"
+
+ ;; ---------------------------------------------------------------------------
+ ;; A. The endpoints that produced the bytes in raw/
+ ;; ---------------------------------------------------------------------------
+ :catalog/sources
+ [{:source/id       :aqs/top-per-country
+   :source/role     "Produces every :hayari/* attention row in raw/**. One request per (country, day)."
+   :source/template "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/{ISO2}/all-access/{YYYY}/{MM}/{DD}"
+   :source/url      "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/JP/all-access/2021/01/01"
+   :source/expect-status 200
+   ;; views_ceil, not views: the count is rounded UP into a privacy bucket.
+   ;; hayari renames it to :views, so this quote is the only surviving record
+   ;; that the number in raw/ is not an exact count.
+   :source/expect-quotes ["views_ceil"]
+   :source/licence  "CC0-1.0"
+   :source/licence-authority :aqs/access-policy}
+
+  {:source/id       :wikidata/wbgetentities
+   :source/role     "Resolves the QIDs that label rows in raw/**. Also the source of corpus/hayari-entities.edn when that file exists."
+   :source/template "https://www.wikidata.org/w/api.php?action=wbgetentities&props={PROPS}&languages={LANGS}&format=json&ids={QIDS}"
+   :source/url      "https://www.wikidata.org/w/api.php?action=wbgetentities&props=labels&languages=en&format=json&ids=Q1"
+   :source/expect-status 200
+   :source/expect-quotes ["\"success\":1"]
+   :source/licence  "CC0-1.0"
+   :source/licence-authority :wikidata/licensing}
+
+  ;; -------------------------------------------------------------------------
+  ;; B. The authorities for the terms. The manifest previously attributed all
+  ;;    of raw/** to "CC0-1.0 (Wikidata)", but raw/** is two upstreams, and the
+  ;;    pageviews half is CC0 because the Analytics API says so — not because
+  ;;    of anything Wikidata licenses.
+  ;; -------------------------------------------------------------------------
+  {:source/id       :aqs/access-policy
+   :source/role     "Authority for the licence of the pageviews half of raw/**, and for the User-Agent requirement."
+   :source/url      "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html"
+   :source/expect-status 200
+   :source/expect-quotes ["available under the CC0 1.0 license"
+                          "requires an HTTP User-Agent header for all requests"]}
+
+  {:source/id       :wikidata/licensing
+   :source/role     "Authority for the licence of the Wikidata half of raw/** and of corpus/hayari-entities.edn."
+   :source/url      "https://www.wikidata.org/wiki/Wikidata:Licensing"
+   :source/expect-status 200
+   :source/expect-quotes ["made available under the Creative Commons CC0 License"]}
+
+  {:source/id       :wikipedia/copyrights
+   :source/role     "Authority for the licence of corpus/hayari-content.edn (article extracts)."
+   :source/url      "https://en.wikipedia.org/wiki/Wikipedia:Copyrights"
+   :source/expect-status 200
+   :source/expect-quotes ["CC BY-SA 4.0"]}
+
+  {:source/id       :cc/by-sa-4.0
+   :source/role     "The CC-BY-SA-4.0 deed named by every :hayari.content/license-url record."
+   :source/url      "https://creativecommons.org/licenses/by-sa/4.0/"
+   :source/expect-status 200
+   :source/expect-quotes ["Attribution-ShareAlike 4.0 International"]}
+
+  {:source/id       :cc/zero-1.0
+   :source/role     "The CC0-1.0 deed named by every :hayari.entity/license-url record."
+   :source/url      "https://creativecommons.org/publicdomain/zero/1.0/"
+   :source/expect-status 200
+   :source/expect-quotes ["CC0 1.0 Universal"]}
+
+  {:source/id       :mediawiki/api-etiquette
+   :source/role     "Why collect.cljs holds api-concurrency at 2. Etiquette for the shared MediaWiki cluster."
+   :source/url      "https://www.mediawiki.org/wiki/API:Etiquette"
+   :source/expect-status 200
+   :source/expect-quotes ["User-Agent"]}
+
+  {:source/id       :hayari/user-agent-contact
+   :source/role     "The contact URL inside :catalog/user-agent. The access policy asks that the User-Agent carry a link admins can reach; if this stops resolving the collector is identifying itself with a dead address."
+   :source/url      "https://github.com/cloud-itonami/hayari"
+   :source/expect-status 200
+   :source/expect-quotes ["hayari"]}
+
+  ;; -------------------------------------------------------------------------
+  ;; C. What upstream does and does not promise.
+  ;;
+  ;;    The README says "上流は約束していない" of both the endpoint and the
+  ;;    retention period. That is half right, and the halves are worth keeping
+  ;;    apart: WMF publishes a versioning promise for the ENDPOINT, and no
+  ;;    promise at all about RETENTION. Reason 1 for this dataset's existence
+  ;;    rests on the second half, not the first.
+  ;; -------------------------------------------------------------------------
+  {:source/id       :aqs/stability-policy
+   :source/role     "Upstream DOES promise endpoint stability within a major version. Narrows README reason 1 to retention."
+   :source/url      "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/stability-policy.html"
+   :source/expect-status 200
+   :source/expect-quotes ["principles of semantic versioning"]
+   :source/note     "Nothing on this page, or anywhere else in the API documentation, promises how long data stays retrievable."}
+
+  {:source/id       :aqs/page-views-reference
+   :source/role     "The documented start date for the page-view endpoint family."
+   :source/url      "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html"
+   :source/expect-status 200
+   :source/expect-quotes ["These endpoints serve data starting on July 1, 2015."]
+   :source/note     "2015-07-01 is the family's documented start. top-per-country empirically begins 2021-01-01 (see :catalog/boundary). The two disagree, so this dataset's refetch boundary is an OBSERVATION, not a documented contract."}
+
+  {:source/id       :aqs/country-data
+   :source/role     "The privacy limits on per-country page views: bucketing, the reporting threshold, and suppressed zeroes."
+   :source/url      "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/concepts/country-data.html"
+   :source/expect-status 200
+   :source/expect-quotes ["bucketed format"
+                          "more than 100 page views in the requested time period"
+                          "page view values of zero"]
+   :source/note     "The threshold is what makes the refetch boundary two-dimensional rather than temporal. See :catalog/boundary."}]
+
+ ;; ---------------------------------------------------------------------------
+ ;; D. The refetch boundary, as probes rather than as prose.
+ ;;
+ ;; The README carried a dated measurement — "実測 2026-08-11: 2020-12-31 は
+ ;; 404、2021-01-01 は 200" — with no URL, so nobody could re-run it. The pair
+ ;; reproduces (below). But a 404 from this endpoint does NOT mean "before the
+ ;; data starts": Tuvalu, Nauru and Vatican City all 404 for 2026-08-11, a date
+ ;; this dataset holds. Upstream says so itself in the 404 body — "The date(s)
+ ;; you used are valid" — and the reason is the 100-page-view reporting
+ ;; threshold in :aqs/country-data.
+ ;;
+ ;; So the boundary has two dimensions, and only one of them is a date:
+ ;;   temporal   — top-per-country returns nothing before 2021-01-01, for anyone
+ ;;   per-country — countries under the reporting threshold are never returned
+ ;;                 for ANY date, so for them nothing is refetchable, ever
+ ;;
+ ;; This matters for what this dataset is for. README reason 3 ("2021 より前は
+ ;; 誰にも取れない") locates the irrecoverable region entirely in the past. Part
+ ;; of it is in the present, and this dataset is the only place it could be kept.
+ ;; ---------------------------------------------------------------------------
+ :catalog/boundary
+ {:boundary/refetchable-from "2021-01-01"
+  :boundary/basis :observed
+  :boundary/probes
+  [{:probe/id :in-range-jp
+    :probe/means "top-per-country answers on and after 2021-01-01"
+    :probe/url "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/JP/all-access/2021/01/01"
+    :probe/expect-status 200
+    :probe/expect-quotes ["views_ceil"]}
+
+   {:probe/id :before-range-jp
+    :probe/means "the day before the observed start is empty"
+    :probe/url "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/JP/all-access/2020/12/31"
+    :probe/expect-status 404
+    :probe/expect-quotes ["The date(s) you used are valid"]}
+
+   {:probe/id :before-range-us
+    :probe/means "the start is not specific to one country"
+    :probe/url "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/US/all-access/2020/12/31"
+    :probe/expect-status 404
+    :probe/expect-quotes ["The date(s) you used are valid"]}
+
+   ;; The three counterexamples. Each is a 404 for a date INSIDE the range and
+   ;; inside this dataset's own coverage. If any of these ever returns 200 the
+   ;; reporting threshold has moved and the two-dimensional claim above needs
+   ;; re-deriving — which is exactly what this probe is for.
+   {:probe/id :never-reported-tv
+    :probe/means "Tuvalu is below the reporting threshold: no date is refetchable for it"
+    :probe/url "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/TV/all-access/2026/08/11"
+    :probe/expect-status 404
+    :probe/expect-quotes ["The date(s) you used are valid"]}
+
+   {:probe/id :never-reported-nr
+    :probe/means "Nauru, same"
+    :probe/url "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/NR/all-access/2026/08/11"
+    :probe/expect-status 404
+    :probe/expect-quotes ["The date(s) you used are valid"]}
+
+   {:probe/id :never-reported-va
+    :probe/means "Vatican City, same"
+    :probe/url "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/VA/all-access/2026/08/11"
+    :probe/expect-status 404
+    :probe/expect-quotes ["The date(s) you used are valid"]}]}}
