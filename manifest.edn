@@ -8,10 +8,48 @@
                     ;; s3.us-west-004 に落ちる。独立した 2 コピーではない。
                     :backing "b2 s3.us-west-004"
                     :independent? false}]
- :dataset/licenses {"raw/**" "CC0-1.0 (Wikidata) + 観測メタデータ"
-                    "corpus/hayari-content.edn" "CC-BY-SA-4.0 (Wikipedia contributors)"
-                    "corpus/hayari-entities.edn" "CC0-1.0 (Wikidata contributors)"}
- :dataset/refetchable-from "2021-01-01"
+
+ ;; 出所・引用・境界 probe の正本。ここは要約であって根拠ではない。
+ :dataset/catalog "catalog.edn"
+
+ ;; raw/** は 2 つの上流の合成で、**両方 CC0 だが根拠が別**である。
+ ;; 以前ここは全体を "CC0-1.0 (Wikidata)" と書いていたが、pageviews 部分が
+ ;; CC0 なのは Analytics API の access policy がそう宣言しているからで、
+ ;; Wikidata が licence する何かのためではない。根拠 URL は catalog.edn。
+ :dataset/licenses
+ {"raw/** (pageviews)" {:licence "CC0-1.0"
+                        :authority :aqs/access-policy
+                        :attribution "Wikimedia Foundation"}
+  "raw/** (entity labels)" {:licence "CC0-1.0"
+                            :authority :wikidata/licensing
+                            :attribution "Wikidata contributors"}
+  ;; ⚠ 以下 2 つのファイルは**まだこの dataset に存在しない**。
+  ;; 生成するのは hayari 側の src/hayari/corpus.cljs。ここにあるのは
+  ;; 「置くなら この条件で」という先決めであって、在るものの記述ではない。
+  "corpus/hayari-content.edn" {:licence "CC-BY-SA-4.0"
+                               :authority :wikipedia/copyrights
+                               :attribution "Wikipedia contributors"
+                               :present? false}
+  "corpus/hayari-entities.edn" {:licence "CC0-1.0"
+                                :authority :wikidata/licensing
+                                :attribution "Wikidata contributors"
+                                :present? false}}
+
+ ;; 再取得の境界。**日付ひとつでは表せない。**
+ ;; :temporal は観測値であって文書化された契約ではない（上流が文書化している
+ ;; 開始日は 2015-07-01 で、これは endpoint 族全体の値であり top-per-country
+ ;; には当たらない）。:per-country の方は日付と無関係に効く——閾値未満の国は
+ ;; どの日付でも返らないので、その国について再取得できるものは何も無い。
+ ;; 6 本の probe が catalog.edn にあり、bin/verify_sources.cljs が再実行する。
+ :dataset/refetch-boundary
+ {:temporal {:from "2021-01-01" :basis :observed
+             :note "この日より前は誰にも取れない。"}
+  :per-country {:basis :documented
+                :authority :aqs/country-data
+                :note "1 期間 100 views 以下の国は返らない。実測 2026-08-30: TV / NR / VA は 2026-08-11——本 dataset が保持している日——に対して 404。この国々については、失えば終わりである。"}}
+
  :dataset/note
- "上流は 2021-01-01 以降を再取得可能にしているが、保持を約束してはいない。
-  ここが残すのは『観測した時点のバイト』であって、再取得で得られる『今の答え』ではない。"}
+ "上流が約束しているのは endpoint の後方互換（stability policy）であって、
+  保持期間ではない。ここが残すのは『観測した時点のバイト』であって、
+  再取得で得られる『今の答え』ではない。そして再取得できない領域は過去だけに
+  あるのではない——閾値未満の国については、現在も観測できていない。"}
