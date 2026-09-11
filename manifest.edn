@@ -40,7 +40,7 @@
  ;; 開始日は 2015-07-01 で、これは endpoint 族全体の値であり top-per-country
  ;; には当たらない）。:per-country の方は日付と無関係に効く——閾値未満の国は
  ;; どの日付でも返らないので、その国について再取得できるものは何も無い。
- ;; 6 本の probe が catalog.edn にあり、bin/verify_sources.cljs が再実行する。
+ ;; 6 本の probe が catalog.edn にあり、bin/verify_sources.cljk が再実行する。
  :dataset/refetch-boundary
  {:temporal {:from "2021-01-01" :basis :observed
              :note "この日より前は誰にも取れない。"}
