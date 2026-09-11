@@ -16,7 +16,7 @@
 ;;      (NOT a pass. "I could not measure" and "I measured and it was fine"
 ;;      must not leave by the same exit.)
 ;;
-;; Usage:  nbb bin/verify_sources.cljs [--catalog catalog.edn] [--quiet]
+;; Usage:  nbb bin/verify_sources.cljk [--catalog catalog.edn] [--quiet]
 
 (ns verify-sources
   (:require [clojure.edn :as edn]
@@ -36,7 +36,7 @@
   (flag-value "--catalog"
               (path/join (path/dirname (path/dirname (or (first (filter #(str/ends-with? % "verify_sources.cljs")
                                                                         (js->clj (.-argv js/process))))
-                                                         "bin/verify_sources.cljs")))
+                                                         "bin/verify_sources.cljk")))
                          "catalog.edn")))
 
 ;; ---------------------------------------------------------------------------

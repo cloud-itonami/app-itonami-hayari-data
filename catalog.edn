@@ -13,14 +13,14 @@
 ;; :source/expect-status, and every :source/expect-quotes string was found in
 ;; the returned payload. Re-check with:
 ;;
-;;     nbb bin/verify_sources.cljs
+;;     nbb bin/verify_sources.cljk
 ;;
 ;; A citation that still resolves but no longer SAYS the thing fails, which is
 ;; the point: these quotes are load-bearing, not decorative.
 
 {:catalog/id          "cloud-itonami/hayari-data#sources"
  :catalog/verified-on "2026-08-30"
- :catalog/verifier    "bin/verify_sources.cljs"
+ :catalog/verifier    "bin/verify_sources.cljk"
 
  ;; The Analytics API access policy (:aqs/access-policy below) states that
  ;; requests without a User-Agent "may be blocked without notice", so the

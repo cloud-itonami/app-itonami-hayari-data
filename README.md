@@ -47,7 +47,7 @@ or the country you asked for is not loaded yet"`。**つまり 404 は「範囲�
 なかった。それはこの repo が持たないと言っている依存そのものだった。
 
 ```bash
-nbb bin/verify_sources.cljs   # 18 件を実際に取得して照合。0=一致 1=不一致 2=測れず
+nbb bin/verify_sources.cljk   # 18 件を実際に取得して照合。0=一致 1=不一致 2=測れず
 ```
 
 **200 が返ることは検証ではない。** ページは書き換わり、API のフィールドは改名される。
@@ -60,7 +60,7 @@ nbb bin/verify_sources.cljs   # 18 件を実際に取得して照合。0=一致 
 raw/<YYYY-MM-DD>.datoms.edn   その日の生観測（annex）
 catalog.edn                   出所・ライセンス・境界 probe（git）
 manifest.edn                  dataset のメタデータ（git）
-bin/verify_sources.cljs       catalog.edn の再検証（git）
+bin/verify_sources.cljk       catalog.edn の再検証（git）
 ```
 
 ⚠ **`corpus/hayari-content.edn` と `corpus/hayari-entities.edn` はまだこの dataset に
