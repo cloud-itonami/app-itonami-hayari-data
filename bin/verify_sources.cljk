@@ -1,5 +1,5 @@
 #!/usr/bin/env kbb
-;; verify_sources.cljs — re-fetch every citation in catalog.edn and check that
+;; verify_sources.cljk — re-fetch every citation in catalog.edn and check that
 ;; it still says what the catalog says it says.
 ;;
 ;; A citation that 200s is not a verified citation. Pages get rewritten, API
@@ -34,7 +34,7 @@
 
 (def catalog-path
   (flag-value "--catalog"
-              (path/join (path/dirname (path/dirname (or (first (filter #(str/ends-with? % "verify_sources.cljs")
+              (path/join (path/dirname (path/dirname (or (first (filter #(str/ends-with? % "verify_sources.cljk")
                                                                         (js->clj (.-argv js/process))))
                                                          "bin/verify_sources.cljk")))
                          "catalog.edn")))
