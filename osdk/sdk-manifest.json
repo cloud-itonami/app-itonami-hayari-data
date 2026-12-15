@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-hayari-data-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiHayariData",
+  "ontologySha256": "e8db3586b50376a792ad51a693a357a8e687f543b5932ca744959359bba94673",
+  "ontologyMetadataSha256": "68056820709a8b1a45cdae3ecc9d326bf9ac516155b7e28bb463c66cf7078cce",
+  "sdkTreeSha256": "b56ab82fbf12110ed103c8272ed7f9955d93a7f03c75ab9807db9e0bdb680662",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "267b90458a473e29dbb2bd80f5ae0c3cae4919634220f59c8c4f8a2020ff7bb1"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "cda92d685b06740db52f9354d47bec04bc0f83c6c35bc3cda1af19394404bc03"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "7f4e17a8d3ef6cc99dffd7ee4f2a5ab8c9840c0a07d31339149c41a1090651aa"
+    },
+    {
+      "path": "sdk/ontology/actions/documentRetrievalBoundary.ts",
+      "sha256": "61ecaddd0244ae7682cc94ecd34d84ec8e70ad31ef1051ee86690dc726d6b016"
+    },
+    {
+      "path": "sdk/ontology/actions/recordCountryObservation.ts",
+      "sha256": "283d1fef80265ad493075ad60824fd6354794ad519234975e86c5fa7886eb1a9"
+    },
+    {
+      "path": "sdk/ontology/actions/registerRawDatomsFile.ts",
+      "sha256": "136f955968a7f529b2b46c58e3003815b7e1c46d16ea88172f0be9aa65ab1f90"
+    },
+    {
+      "path": "sdk/ontology/actions/updateManifestSyncStatus.ts",
+      "sha256": "de3ba85e1cbd8d05a5293a0586baedaa0b5f8ff9b5b938f35245c035506c9a6b"
+    },
+    {
+      "path": "sdk/ontology/actions/verifySourceEndpoint.ts",
+      "sha256": "6411ee84f28f80cf647f2ea92529c9ecf21a26a29e808dc392501ae13d3dee39"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "bef55c22686d6446bf93c2a6cca012a0800e6d1d1d4f9af1b2e0836c17daacee"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "18efeb18c92dc071790b9c30cadbb5f565eb3459e4106ef5e02c251543dcc81e"
+    },
+    {
+      "path": "sdk/ontology/objects/CatalogEntry.ts",
+      "sha256": "c5a8111d1a599268ab24da05d2bf102720b3e2905c101a0e954bc79f1be2955e"
+    },
+    {
+      "path": "sdk/ontology/objects/CountryPageviewObservation.ts",
+      "sha256": "5bd8cede4ef0be8947d041e1a423e42234bb90ac0942a37bba1069e9399ada8f"
+    },
+    {
+      "path": "sdk/ontology/objects/ManifestRecord.ts",
+      "sha256": "e7f73c659eeecfb17bb7bd5ee2913f8314b2e0f97ced6caa7606962c83efd408"
+    },
+    {
+      "path": "sdk/ontology/objects/RawDatomsFile.ts",
+      "sha256": "d731fb50857e11132ad889debd8dceeb033fae4386f3288294788a795427f93e"
+    },
+    {
+      "path": "sdk/ontology/objects/RetrievalBoundary.ts",
+      "sha256": "277d792b6c7742ce89c5548b256f03d1e747715a30dc8a49572e407bda5dab59"
+    },
+    {
+      "path": "sdk/ontology/objects/SourceEndpoint.ts",
+      "sha256": "d00ead7c519b9970efef742b4519fe5c2597e779186f16bdc924d9ca1478b239"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-hayari-data
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.hayariobserveddata.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-hayari-data")
+  (:iri-base "https://itonami.cloud/ns/hayari-observed-data#")
+
+  (class :hayari-observed-data/RawDatomsFile
+    (:extends [:kotoba/Resource])
+    (:implements [:hayari-observed-data/DomainGovernedArtifact])
+    (:primary-key :hayari-observed-data/entityId)
+    (:required [:hayari-observed-data/entityId :hayari-observed-data/observationDate :hayari-observed-data/filePath :hayari-observed-data/byteSize :hayari-observed-data/annexBackend :hayari-observed-data/isAvailable])
+    (:invariant "Every CountryPageviewObservation must be linked to exactly one RawDatomsFile, and that file must have a valid observationDate matching the o")
+    (:meaning "governor"))
+
+  (class :hayari-observed-data/CountryPageviewObservation
+    (:extends [:kotoba/Resource])
+    (:implements [:hayari-observed-data/DomainGovernedArtifact])
+    (:primary-key :hayari-observed-data/entityId)
+    (:required [:hayari-observed-data/entityId :hayari-observed-data/countryCode :hayari-observed-data/pageviews :hayari-observed-data/observationDate :hayari-observed-data/isBelowThreshold])
+    (:invariant "Every RetrievalBoundary of type 'country' must enumerate at least one affectedCountryCode; temporal boundaries must specify an earliestDate.")
+    (:meaning "validator"))
+
+  (class :hayari-observed-data/RetrievalBoundary
+    (:extends [:kotoba/Resource])
+    (:implements [:hayari-observed-data/DomainGovernedArtifact])
+    (:primary-key :hayari-observed-data/entityId)
+    (:required [:hayari-observed-data/entityId :hayari-observed-data/boundaryType :hayari-observed-data/boundaryDescription :hayari-observed-data/earliestDate :hayari-observed-data/affectedCountryCodes :hayari-observed-data/isHardLimit])
+    (:invariant "A RawDatomsFile must have at most one active ManifestRecord, and that record's syncStatus must reflect the current git-annex state.")
+    (:meaning "governor"))
+
+  (class :hayari-observed-data/CatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:hayari-observed-data/DomainGovernedArtifact])
+    (:primary-key :hayari-observed-data/entityId)
+    (:required [:hayari-observed-data/entityId :hayari-observed-data/entryName :hayari-observed-data/entryType :hayari-observed-data/sourceEndpoint :hayari-observed-data/lastUpdated])
+    (:invariant "Every CatalogEntry referencing a SourceEndpoint must include a sourceEndpoint property that resolves to an existing SourceEndpoint object.")
+    (:meaning "validator"))
+
+  (class :hayari-observed-data/ManifestRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:hayari-observed-data/DomainGovernedArtifact])
+    (:primary-key :hayari-observed-data/entityId)
+    (:required [:hayari-observed-data/entityId :hayari-observed-data/annexKey :hayari-observed-data/backendId :hayari-observed-data/syncStatus :hayari-observed-data/lastSynced])
+    (:invariant "No RawDatomsFile may be marked as unavailable (isAvailable=false) without a corresponding ManifestRecord documenting the reason for unavaila")
+    (:meaning "governor"))
+
+  (class :hayari-observed-data/SourceEndpoint
+    (:extends [:kotoba/Resource])
+    (:implements [:hayari-observed-data/DomainGovernedArtifact])
+    (:primary-key :hayari-observed-data/entityId)
+    (:required [:hayari-observed-data/entityId :hayari-observed-data/endpointUrl :hayari-observed-data/stabilityPolicy :hayari-observed-data/retentionGuarantee :hayari-observed-data/lastVerified])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An upstream data source endpoint (Wikimedia Analytics API) from which observations are retrieved, with its stability policy and known limitations."))
+
+  (relation :hayari-observed-data/containsObservation
+    (:from :hayari-observed-data/RawDatomsFile)
+    (:to :hayari-observed-data/CountryPageviewObservation)
+    (:foreign-key :hayari-observed-data/entityId))
+
+  (relation :hayari-observed-data/constrainsRetrieval
+    (:from :hayari-observed-data/RetrievalBoundary)
+    (:to :hayari-observed-data/SourceEndpoint)
+    (:foreign-key :hayari-observed-data/entityId))
+
+  (relation :hayari-observed-data/tracksFileState
+    (:from :hayari-observed-data/ManifestRecord)
+    (:to :hayari-observed-data/RawDatomsFile)
+    (:foreign-key :hayari-observed-data/entityId))
+
+  (relation :hayari-observed-data/catalogsEndpoint
+    (:from :hayari-observed-data/CatalogEntry)
+    (:to :hayari-observed-data/SourceEndpoint)
+    (:foreign-key :hayari-observed-data/entityId))
+
+  (relation :hayari-observed-data/affectsObservation
+    (:from :hayari-observed-data/RetrievalBoundary)
+    (:to :hayari-observed-data/CountryPageviewObservation)
+    (:foreign-key :hayari-observed-data/entityId))
+
+  (action :hayari-observed-data/register-raw-datoms-file
+    (:target :hayari-observed-data/RawDatomsFile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new daily datoms file into the ontology, recording its observation date, path, and git-annex metadata."))
+
+  (action :hayari-observed-data/record-country-observation
+    (:target :hayari-observed-data/CountryPageviewObservation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a single country-level pageview observation extracted from a raw datoms file."))
+
+  (action :hayari-observed-data/document-retrieval-boundary
+    (:target :hayari-observed-data/RetrievalBoundary)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Document a newly discovered constraint on data retrievability from the upstream source."))
+
+  (action :hayari-observed-data/update-manifest-sync-status
+    (:target :hayari-observed-data/ManifestRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Update the sync status of a manifest record after a git-annex sync operation."))
+
+  (action :hayari-observed-data/verify-source-endpoint
+    (:target :hayari-observed-data/SourceEndpoint)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a source endpoint as verified as reachable and update the last verification timestamp."))
+
+)
