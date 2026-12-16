@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SourceEndpoint } from './SourceEndpoint.js';
+import type { RawDatomsFile } from './RawDatomsFile.js';
+import type { ManifestRecord } from './ManifestRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +20,49 @@ import type {
 
 export namespace CatalogEntry {
   export type PropertyKeys =
+    | 'byteSize'
+    | 'canonicalTargetId'
+    | 'catalogPath'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'entryName'
     | 'entryType'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastUpdated'
-    | 'sourceEndpoint'
+    | 'isAvailable'
+    | 'lastSyncedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'syncStatus'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly catalogEntries: SourceEndpoint.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly manifestRecord: $SingleLinkAccessor<ManifestRecord>;
+    readonly rawDatomsFiles: RawDatomsFile.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ByteSize'
+     */
+    readonly byteSize: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CatalogPath'
+     */
+    readonly catalogPath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,12 +84,6 @@ export namespace CatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EntryName'
-     */
-    readonly entryName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EntryType'
      */
     readonly entryType: $PropType['string'] | undefined;
@@ -79,15 +102,33 @@ export namespace CatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'IsAvailable'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly isAvailable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceEndpoint'
+     *   display name: 'LastSyncedAt'
      */
-    readonly sourceEndpoint: $PropType['string'] | undefined;
+    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SyncStatus'
+     */
+    readonly syncStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +171,7 @@ export interface CatalogEntry extends $ObjectTypeDefinition {
     strictProps: CatalogEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CatalogEntry';
-    description: 'A metadata record in catalog.edn describing a dataset artifact, its provenance, and its role in the persistence layer.';
+    description: 'A tracked entry in catalog.edn representing a known datoms file or logical dataset within the hayari-data persistence layer.';
     displayName: 'Catalog Entry';
     icon: {
       type: 'blueprint';
@@ -139,18 +180,39 @@ export interface CatalogEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      catalogEntries: $ObjectMetadata.Link<SourceEndpoint, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      manifestRecord: $ObjectMetadata.Link<ManifestRecord, false>;
+      rawDatomsFiles: $ObjectMetadata.Link<RawDatomsFile, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ByteSize'
+       */
+      byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CatalogPath'
+       */
+      catalogPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,12 +234,6 @@ export interface CatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryName'
-       */
-      entryName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EntryType'
        */
       entryType: $PropertyDef<'string', 'nullable', 'single'>;
@@ -196,15 +252,33 @@ export interface CatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'IsAvailable'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isAvailable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceEndpoint'
+       *   display name: 'LastSyncedAt'
        */
-      sourceEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
+      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SyncStatus'
+       */
+      syncStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

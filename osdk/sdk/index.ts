@@ -13,7 +13,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CatalogEntry,
   CountryPageviewObservation,
+  RepositoryAnchor,
   ManifestRecord,
+  SekaiShushuDomain,
   RawDatomsFile,
   RetrievalBoundary,
   SourceEndpoint,

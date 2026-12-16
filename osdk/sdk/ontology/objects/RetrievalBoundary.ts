@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SourceEndpoint } from './SourceEndpoint.js';
-import type { CountryPageviewObservation } from './CountryPageviewObservation.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +17,27 @@ import type {
 
 export namespace RetrievalBoundary {
   export type PropertyKeys =
-    | 'affectedCountryCodes'
-    | 'boundaryDescription'
     | 'boundaryType'
+    | 'canonicalTargetId'
+    | 'countryViewThreshold'
     | 'createdAt'
-    | 'earliestDate'
+    | 'documentedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isHardLimit'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceReference'
+    | 'temporalFloor'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly affectingBoundaries: CountryPageviewObservation.ObjectSet;
-    readonly constrainingBoundaries: SourceEndpoint.ObjectSet;
+    readonly sourceEndpoint: $SingleLinkAccessor<SourceEndpoint>;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'AffectedCountryCodes'
-     */
-    readonly affectedCountryCodes: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'BoundaryDescription'
-     */
-    readonly boundaryDescription: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,15 +47,27 @@ export namespace RetrievalBoundary {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CountryViewThreshold'
+     */
+    readonly countryViewThreshold: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EarliestDate'
+     *   display name: 'DocumentedAt'
      */
-    readonly earliestDate: $PropType['timestamp'] | undefined;
+    readonly documentedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +95,27 @@ export namespace RetrievalBoundary {
     /**
      *   property status: active
      *
-     *   display name: 'IsHardLimit'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isHardLimit: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceReference'
+     */
+    readonly sourceReference: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TemporalFloor'
+     */
+    readonly temporalFloor: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface RetrievalBoundary extends $ObjectTypeDefinition {
     strictProps: RetrievalBoundary.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RetrievalBoundary';
-    description: 'A documented constraint on what data can be re-fetched from the upstream Wikimedia Analytics API, covering temporal and country-level limits.';
+    description: 'A documented constraint on what data can be re-retrieved from upstream sources, covering both temporal and country-level dimensions.';
     displayName: 'Retrieval Boundary';
     icon: {
       type: 'blueprint';
@@ -148,31 +167,18 @@ export interface RetrievalBoundary extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      affectingBoundaries: $ObjectMetadata.Link<CountryPageviewObservation, true>;
-      constrainingBoundaries: $ObjectMetadata.Link<SourceEndpoint, true>;
+      sourceEndpoint: $ObjectMetadata.Link<SourceEndpoint, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'AffectedCountryCodes'
-       */
-      affectedCountryCodes: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'BoundaryDescription'
-       */
-      boundaryDescription: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,15 +188,27 @@ export interface RetrievalBoundary extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CountryViewThreshold'
+       */
+      countryViewThreshold: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EarliestDate'
+       *   display name: 'DocumentedAt'
        */
-      earliestDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      documentedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +236,27 @@ export interface RetrievalBoundary extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsHardLimit'
+       *   display name: 'OntologyVerificationState'
        */
-      isHardLimit: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceReference'
+       */
+      sourceReference: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TemporalFloor'
+       */
+      temporalFloor: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

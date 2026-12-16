@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RawDatomsFile } from './RawDatomsFile.js';
+import type { CatalogEntry } from './CatalogEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +17,34 @@ import type {
 
 export namespace ManifestRecord {
   export type PropertyKeys =
-    | 'annexKey'
-    | 'backendId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastSynced'
+    | 'isSyncComplete'
+    | 'lastSyncedAt'
+    | 'manifestPath'
+    | 'ontologyVerificationState'
+    | 'remoteBackend'
+    | 'repositoryAnchorId'
+    | 'syncMode'
     | 'syncStatus'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly manifestRecords: RawDatomsFile.ObjectSet;
+    readonly catalogEntries: CatalogEntry.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AnnexKey'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly annexKey: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'BackendId'
-     */
-    readonly backendId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,9 +78,45 @@ export namespace ManifestRecord {
     /**
      *   property status: active
      *
-     *   display name: 'LastSynced'
+     *   display name: 'IsSyncComplete'
      */
-    readonly lastSynced: $PropType['timestamp'] | undefined;
+    readonly isSyncComplete: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastSyncedAt'
+     */
+    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ManifestPath'
+     */
+    readonly manifestPath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RemoteBackend'
+     */
+    readonly remoteBackend: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SyncMode'
+     */
+    readonly syncMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +165,7 @@ export interface ManifestRecord extends $ObjectTypeDefinition {
     strictProps: ManifestRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ManifestRecord';
-    description: 'A record in manifest.edn tracking the git-annex state of a file, including its key, backend, and sync status.';
+    description: 'An entry in manifest.edn tracking the synchronization state and metadata of a datoms file within the DataLad dataset.';
     displayName: 'Manifest Record';
     icon: {
       type: 'blueprint';
@@ -139,13 +174,13 @@ export interface ManifestRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      manifestRecords: $ObjectMetadata.Link<RawDatomsFile, true>;
+      catalogEntries: $ObjectMetadata.Link<CatalogEntry, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +189,9 @@ export interface ManifestRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AnnexKey'
+       *   display name: 'CanonicalTargetId'
        */
-      annexKey: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'BackendId'
-       */
-      backendId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,9 +225,45 @@ export interface ManifestRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastSynced'
+       *   display name: 'IsSyncComplete'
        */
-      lastSynced: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isSyncComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastSyncedAt'
+       */
+      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ManifestPath'
+       */
+      manifestPath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RemoteBackend'
+       */
+      remoteBackend: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SyncMode'
+       */
+      syncMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

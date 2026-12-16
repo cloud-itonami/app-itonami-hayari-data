@@ -2,7 +2,7 @@
   "actionTypes": {
     "document-retrieval-boundary": {
       "apiName": "document-retrieval-boundary",
-      "description": "Document a newly discovered constraint on data retrievability from the upstream source.",
+      "description": "Create or update a documented retrieval boundary constraint, specifying temporal floor or country view threshold with upstream source citation.",
       "displayName": "Document Retrieval Boundary",
       "operations": [
         {
@@ -11,30 +11,30 @@
         }
       ],
       "parameters": {
-        "affectedCountryCodes": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "AffectedCountryCodes",
-          "required": false,
-          "typeClasses": []
-        },
-        "boundaryDescription": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "BoundaryDescription",
-          "required": true,
-          "typeClasses": []
-        },
         "boundaryType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "BoundaryType",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "countryViewThreshold": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "CountryViewThreshold",
           "required": true,
           "typeClasses": []
         },
@@ -47,13 +47,13 @@
           "required": true,
           "typeClasses": []
         },
-        "earliestDate": {
+        "documentedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "EarliestDate",
-          "required": true,
+          "displayName": "DocumentedAt",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -136,13 +136,40 @@
             }
           }
         },
-        "isHardLimit": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsHardLimit",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceReference": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceReference",
+          "required": false,
+          "typeClasses": []
+        },
+        "temporalFloor": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TemporalFloor",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +196,7 @@
     },
     "record-country-observation": {
       "apiName": "record-country-observation",
-      "description": "Record a single country-level pageview observation extracted from a raw datoms file.",
+      "description": "Create or update a country-level pageview observation, flagging whether the country fell below the API's 100-views-per-period threshold.",
       "displayName": "Record Country Observation",
       "operations": [
         {
@@ -178,6 +205,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "capturedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CapturedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "countryCode": {
           "dataType": {
             "type": "string"
@@ -287,20 +332,38 @@
         },
         "observationDate": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
           "displayName": "ObservationDate",
           "required": true,
           "typeClasses": []
         },
-        "pageviews": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pageviewCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "Pageviews",
+          "displayName": "PageviewCount",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,7 +390,7 @@
     },
     "register-raw-datoms-file": {
       "apiName": "register-raw-datoms-file",
-      "description": "Register a new daily datoms file into the ontology, recording its observation date, path, and git-annex metadata.",
+      "description": "Register a newly captured .datoms.edn file into the ontology, computing its SHA-256 digest and linking it to the appropriate catalog entry and source endpoint.",
       "displayName": "Register Raw Datoms File",
       "operations": [
         {
@@ -336,13 +399,13 @@
         }
       ],
       "parameters": {
-        "annexBackend": {
+        "annexKey": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AnnexBackend",
-          "required": false,
+          "displayName": "AnnexKey",
+          "required": true,
           "typeClasses": []
         },
         "byteSize": {
@@ -351,7 +414,25 @@
           },
           "description": "",
           "displayName": "ByteSize",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "capturedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CapturedAt",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -408,15 +489,6 @@
             }
           }
         },
-        "filePath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FilePath",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -452,21 +524,48 @@
             }
           }
         },
-        "isAvailable": {
+        "isVerified": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsAvailable",
+          "displayName": "IsVerified",
           "required": false,
           "typeClasses": []
         },
         "observationDate": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
           "displayName": "ObservationDate",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sha256Digest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Sha256Digest",
           "required": true,
           "typeClasses": []
         },
@@ -494,7 +593,7 @@
     },
     "update-manifest-sync-status": {
       "apiName": "update-manifest-sync-status",
-      "description": "Update the sync status of a manifest record after a git-annex sync operation.",
+      "description": "Record the outcome of a git-annex sync operation against the remote backend, updating sync status, completion flag, and timestamp.",
       "displayName": "Update Manifest Sync Status",
       "operations": [
         {
@@ -503,22 +602,13 @@
         }
       ],
       "parameters": {
-        "annexKey": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AnnexKey",
-          "required": true,
-          "typeClasses": []
-        },
-        "backendId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "BackendId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -610,13 +700,67 @@
             }
           }
         },
-        "lastSynced": {
+        "isSyncComplete": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsSyncComplete",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastSyncedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastSynced",
+          "displayName": "LastSyncedAt",
           "required": false,
+          "typeClasses": []
+        },
+        "manifestPath": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ManifestPath",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "remoteBackend": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RemoteBackend",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "syncMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SyncMode",
+          "required": true,
           "typeClasses": []
         },
         "syncStatus": {
@@ -625,7 +769,7 @@
           },
           "description": "",
           "displayName": "SyncStatus",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -652,7 +796,7 @@
     },
     "verify-source-endpoint": {
       "apiName": "verify-source-endpoint",
-      "description": "Mark a source endpoint as verified as reachable and update the last verification timestamp.",
+      "description": "Perform a connectivity and schema check against the Wikimedia Analytics API endpoint, updating reachability status and last verification timestamp.",
       "displayName": "Verify Source Endpoint",
       "operations": [
         {
@@ -661,6 +805,24 @@
         }
       ],
       "parameters": {
+        "apiVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ApiVersion",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -759,30 +921,57 @@
             }
           }
         },
-        "lastVerified": {
+        "isReachable": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsReachable",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastVerifiedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastVerified",
+          "displayName": "LastVerifiedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
         "retentionGuarantee": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
           "displayName": "RetentionGuarantee",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "stabilityPolicy": {
+        "stabilityPolicyUrl": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StabilityPolicy",
+          "displayName": "StabilityPolicyUrl",
           "required": true,
           "typeClasses": []
         },
@@ -811,117 +1000,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-hayari-data under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CatalogEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -930,11 +1111,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "catalogEntries",
+          "apiName": "rawDatomsFiles",
           "cardinality": "MANY",
-          "displayName": "catalogEntries",
-          "linkTypeRid": "ri.CatalogEntry.catalogs-endpoint.SourceEndpoint",
-          "objectTypeApiName": "SourceEndpoint",
+          "displayName": "rawDatomsFiles",
+          "linkTypeRid": "ri.CatalogEntry.catalog-entry-contains-raw-datoms-file.RawDatomsFile",
+          "objectTypeApiName": "RawDatomsFile",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "manifestRecord",
+          "cardinality": "ONE",
+          "displayName": "manifestRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ManifestRecord.manifest-record-tracks-catalog-entry.CatalogEntry",
+          "objectTypeApiName": "ManifestRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.hayari-data-persistence-to-repository-anchor.CatalogEntry",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.hayari-data-persistence-to-canonical-parent.CatalogEntry",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -942,7 +1150,7 @@
         "aliases": [],
         "apiName": "CatalogEntry",
         "datasources": [],
-        "description": "A metadata record in catalog.edn describing a dataset artifact, its provenance, and its role in the persistence layer.",
+        "description": "A tracked entry in catalog.edn representing a known datoms file or logical dataset within the hayari-data persistence layer.",
         "displayName": "Catalog Entry",
         "icon": {
           "color": "#2D72D2",
@@ -952,6 +1160,42 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "byteSize": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ByteSize",
+            "rid": "ri.CatalogEntry.byteSize",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CatalogEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "catalogPath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CatalogPath",
+            "rid": "ri.CatalogEntry.catalogPath",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -982,18 +1226,6 @@
             },
             "displayName": "EntityId",
             "rid": "ri.CatalogEntry.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entryName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntryName",
-            "rid": "ri.CatalogEntry.entryName",
             "status": {
               "type": "active"
             },
@@ -1036,24 +1268,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastUpdated": {
+          "isAvailable": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "LastUpdated",
-            "rid": "ri.CatalogEntry.lastUpdated",
+            "displayName": "IsAvailable",
+            "rid": "ri.CatalogEntry.isAvailable",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceEndpoint": {
+          "lastSyncedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastSyncedAt",
+            "rid": "ri.CatalogEntry.lastSyncedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceEndpoint",
-            "rid": "ri.CatalogEntry.sourceEndpoint",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CatalogEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CatalogEntry.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "syncStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SyncStatus",
+            "rid": "ri.CatalogEntry.syncStatus",
             "status": {
               "type": "active"
             },
@@ -1094,7 +1362,7 @@
     "CountryPageviewObservation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1103,21 +1371,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "containingFile",
+          "apiName": "rawDatomsFile",
           "cardinality": "ONE",
-          "displayName": "containingFile",
+          "displayName": "rawDatomsFile",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RawDatomsFile.contains-observation.CountryPageviewObservation",
+          "linkTypeRid": "ri.RawDatomsFile.raw-datoms-file-contains-observations.CountryPageviewObservation",
           "objectTypeApiName": "RawDatomsFile",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "affectedObservation",
-          "cardinality": "ONE",
-          "displayName": "affectedObservation",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RetrievalBoundary.affects-observation.CountryPageviewObservation",
-          "objectTypeApiName": "RetrievalBoundary",
           "status": "ACTIVE"
         }
       ],
@@ -1125,7 +1384,7 @@
         "aliases": [],
         "apiName": "CountryPageviewObservation",
         "datasources": [],
-        "description": "A single observed pageview record for a specific country on a specific date, as captured from the Wikimedia Analytics API.",
+        "description": "A single observed pageview count for a country on a given date, captured from Wikimedia Analytics and persisted as raw datoms.",
         "displayName": "Country Pageview Observation",
         "icon": {
           "color": "#2D72D2",
@@ -1135,6 +1394,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CountryPageviewObservation.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capturedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CapturedAt",
+            "rid": "ri.CountryPageviewObservation.capturedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "countryCode": {
             "dataType": {
               "type": "string"
@@ -1221,7 +1504,7 @@
           },
           "observationDate": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
             "displayName": "ObservationDate",
             "rid": "ri.CountryPageviewObservation.observationDate",
@@ -1231,12 +1514,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pageviews": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CountryPageviewObservation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pageviewCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "Pageviews",
-            "rid": "ri.CountryPageviewObservation.pageviews",
+            "displayName": "PageviewCount",
+            "rid": "ri.CountryPageviewObservation.pageviewCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CountryPageviewObservation.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1277,7 +1584,7 @@
     "ManifestRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1286,11 +1593,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "manifestRecords",
+          "apiName": "catalogEntries",
           "cardinality": "MANY",
-          "displayName": "manifestRecords",
-          "linkTypeRid": "ri.ManifestRecord.tracks-file-state.RawDatomsFile",
-          "objectTypeApiName": "RawDatomsFile",
+          "displayName": "catalogEntries",
+          "linkTypeRid": "ri.ManifestRecord.manifest-record-tracks-catalog-entry.CatalogEntry",
+          "objectTypeApiName": "CatalogEntry",
           "status": "ACTIVE"
         }
       ],
@@ -1298,7 +1605,7 @@
         "aliases": [],
         "apiName": "ManifestRecord",
         "datasources": [],
-        "description": "A record in manifest.edn tracking the git-annex state of a file, including its key, backend, and sync status.",
+        "description": "An entry in manifest.edn tracking the synchronization state and metadata of a datoms file within the DataLad dataset.",
         "displayName": "Manifest Record",
         "icon": {
           "color": "#2D72D2",
@@ -1308,24 +1615,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "annexKey": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AnnexKey",
-            "rid": "ri.ManifestRecord.annexKey",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "backendId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "BackendId",
-            "rid": "ri.ManifestRecord.backendId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ManifestRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1392,12 +1687,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastSynced": {
+          "isSyncComplete": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsSyncComplete",
+            "rid": "ri.ManifestRecord.isSyncComplete",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastSyncedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastSynced",
-            "rid": "ri.ManifestRecord.lastSynced",
+            "displayName": "LastSyncedAt",
+            "rid": "ri.ManifestRecord.lastSyncedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "manifestPath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ManifestPath",
+            "rid": "ri.ManifestRecord.manifestPath",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ManifestRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "remoteBackend": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RemoteBackend",
+            "rid": "ri.ManifestRecord.remoteBackend",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ManifestRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "syncMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SyncMode",
+            "rid": "ri.ManifestRecord.syncMode",
             "status": {
               "type": "active"
             },
@@ -1450,7 +1817,7 @@
     "RawDatomsFile": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1459,20 +1826,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "observations",
-          "cardinality": "MANY",
-          "displayName": "observations",
-          "linkTypeRid": "ri.RawDatomsFile.contains-observation.CountryPageviewObservation",
-          "objectTypeApiName": "CountryPageviewObservation",
+          "apiName": "catalogEntry",
+          "cardinality": "ONE",
+          "displayName": "catalogEntry",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CatalogEntry.catalog-entry-contains-raw-datoms-file.RawDatomsFile",
+          "objectTypeApiName": "CatalogEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "trackedFile",
-          "cardinality": "ONE",
-          "displayName": "trackedFile",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ManifestRecord.tracks-file-state.RawDatomsFile",
-          "objectTypeApiName": "ManifestRecord",
+          "apiName": "sourceEndpoints",
+          "cardinality": "MANY",
+          "displayName": "sourceEndpoints",
+          "linkTypeRid": "ri.RawDatomsFile.raw-datoms-file-observed-from-source-endpoint.SourceEndpoint",
+          "objectTypeApiName": "SourceEndpoint",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "observations",
+          "cardinality": "MANY",
+          "displayName": "observations",
+          "linkTypeRid": "ri.RawDatomsFile.raw-datoms-file-contains-observations.CountryPageviewObservation",
+          "objectTypeApiName": "CountryPageviewObservation",
           "status": "ACTIVE"
         }
       ],
@@ -1480,7 +1855,7 @@
         "aliases": [],
         "apiName": "RawDatomsFile",
         "datasources": [],
-        "description": "A single daily datoms EDN file stored in the DataLad dataset, representing one day of observed Wikimedia pageview data.",
+        "description": "A single dated .datoms.edn file containing raw Wikimedia pageview observations for a given day, persisted via git-annex.",
         "displayName": "Raw Datoms File",
         "icon": {
           "color": "#2D72D2",
@@ -1490,12 +1865,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "annexBackend": {
+          "annexKey": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AnnexBackend",
-            "rid": "ri.RawDatomsFile.annexBackend",
+            "displayName": "AnnexKey",
+            "rid": "ri.RawDatomsFile.annexKey",
             "status": {
               "type": "active"
             },
@@ -1508,6 +1883,30 @@
             },
             "displayName": "ByteSize",
             "rid": "ri.RawDatomsFile.byteSize",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RawDatomsFile.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capturedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CapturedAt",
+            "rid": "ri.RawDatomsFile.capturedAt",
             "status": {
               "type": "active"
             },
@@ -1562,18 +1961,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "filePath": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FilePath",
-            "rid": "ri.RawDatomsFile.filePath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1586,12 +1973,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAvailable": {
+          "isVerified": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsAvailable",
-            "rid": "ri.RawDatomsFile.isAvailable",
+            "displayName": "IsVerified",
+            "rid": "ri.RawDatomsFile.isVerified",
             "status": {
               "type": "active"
             },
@@ -1600,10 +1987,46 @@
           },
           "observationDate": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
             "displayName": "ObservationDate",
             "rid": "ri.RawDatomsFile.observationDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RawDatomsFile.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RawDatomsFile.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sha256Digest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Sha256Digest",
+            "rid": "ri.RawDatomsFile.sha256Digest",
             "status": {
               "type": "active"
             },
@@ -1644,7 +2067,7 @@
     "RetrievalBoundary": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1653,19 +2076,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "constrainingBoundaries",
-          "cardinality": "MANY",
-          "displayName": "constrainingBoundaries",
-          "linkTypeRid": "ri.RetrievalBoundary.constrains-retrieval.SourceEndpoint",
+          "apiName": "sourceEndpoint",
+          "cardinality": "ONE",
+          "displayName": "sourceEndpoint",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SourceEndpoint.source-endpoint-constrained-by-retrieval-boundary.RetrievalBoundary",
           "objectTypeApiName": "SourceEndpoint",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "affectingBoundaries",
-          "cardinality": "MANY",
-          "displayName": "affectingBoundaries",
-          "linkTypeRid": "ri.RetrievalBoundary.affects-observation.CountryPageviewObservation",
-          "objectTypeApiName": "CountryPageviewObservation",
           "status": "ACTIVE"
         }
       ],
@@ -1673,7 +2089,7 @@
         "aliases": [],
         "apiName": "RetrievalBoundary",
         "datasources": [],
-        "description": "A documented constraint on what data can be re-fetched from the upstream Wikimedia Analytics API, covering temporal and country-level limits.",
+        "description": "A documented constraint on what data can be re-retrieved from upstream sources, covering both temporal and country-level dimensions.",
         "displayName": "Retrieval Boundary",
         "icon": {
           "color": "#2D72D2",
@@ -1683,36 +2099,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "affectedCountryCodes": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "AffectedCountryCodes",
-            "rid": "ri.RetrievalBoundary.affectedCountryCodes",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "boundaryDescription": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "BoundaryDescription",
-            "rid": "ri.RetrievalBoundary.boundaryDescription",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "boundaryType": {
             "dataType": {
               "type": "string"
             },
             "displayName": "BoundaryType",
             "rid": "ri.RetrievalBoundary.boundaryType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RetrievalBoundary.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "countryViewThreshold": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CountryViewThreshold",
+            "rid": "ri.RetrievalBoundary.countryViewThreshold",
             "status": {
               "type": "active"
             },
@@ -1731,12 +2147,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "earliestDate": {
+          "documentedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "EarliestDate",
-            "rid": "ri.RetrievalBoundary.earliestDate",
+            "displayName": "DocumentedAt",
+            "rid": "ri.RetrievalBoundary.documentedAt",
             "status": {
               "type": "active"
             },
@@ -1791,12 +2207,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isHardLimit": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsHardLimit",
-            "rid": "ri.RetrievalBoundary.isHardLimit",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RetrievalBoundary.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RetrievalBoundary.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceReference": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceReference",
+            "rid": "ri.RetrievalBoundary.sourceReference",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "temporalFloor": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TemporalFloor",
+            "rid": "ri.RetrievalBoundary.temporalFloor",
             "status": {
               "type": "active"
             },
@@ -1837,7 +2289,7 @@
     "SourceEndpoint": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1846,21 +2298,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "constrainedEndpoint",
+          "apiName": "rawDatomsFile",
           "cardinality": "ONE",
-          "displayName": "constrainedEndpoint",
+          "displayName": "rawDatomsFile",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RetrievalBoundary.constrains-retrieval.SourceEndpoint",
-          "objectTypeApiName": "RetrievalBoundary",
+          "linkTypeRid": "ri.RawDatomsFile.raw-datoms-file-observed-from-source-endpoint.SourceEndpoint",
+          "objectTypeApiName": "RawDatomsFile",
           "status": "ACTIVE"
         },
         {
-          "apiName": "catalogedEndpoint",
-          "cardinality": "ONE",
-          "displayName": "catalogedEndpoint",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CatalogEntry.catalogs-endpoint.SourceEndpoint",
-          "objectTypeApiName": "CatalogEntry",
+          "apiName": "retrievalBoundaries",
+          "cardinality": "MANY",
+          "displayName": "retrievalBoundaries",
+          "linkTypeRid": "ri.SourceEndpoint.source-endpoint-constrained-by-retrieval-boundary.RetrievalBoundary",
+          "objectTypeApiName": "RetrievalBoundary",
           "status": "ACTIVE"
         }
       ],
@@ -1868,7 +2319,7 @@
         "aliases": [],
         "apiName": "SourceEndpoint",
         "datasources": [],
-        "description": "An upstream data source endpoint (Wikimedia Analytics API) from which observations are retrieved, with its stability policy and known limitations.",
+        "description": "A Wikimedia Analytics API endpoint used for pageview data retrieval, tracked for stability and availability.",
         "displayName": "Source Endpoint",
         "icon": {
           "color": "#2D72D2",
@@ -1878,6 +2329,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "apiVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ApiVersion",
+            "rid": "ri.SourceEndpoint.apiVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SourceEndpoint.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1950,12 +2425,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastVerified": {
+          "isReachable": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsReachable",
+            "rid": "ri.SourceEndpoint.isReachable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastVerifiedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastVerified",
-            "rid": "ri.SourceEndpoint.lastVerified",
+            "displayName": "LastVerifiedAt",
+            "rid": "ri.SourceEndpoint.lastVerifiedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SourceEndpoint.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SourceEndpoint.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1964,7 +2475,7 @@
           },
           "retentionGuarantee": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
             "displayName": "RetentionGuarantee",
             "rid": "ri.SourceEndpoint.retentionGuarantee",
@@ -1974,12 +2485,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stabilityPolicy": {
+          "stabilityPolicyUrl": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StabilityPolicy",
-            "rid": "ri.SourceEndpoint.stabilityPolicy",
+            "displayName": "StabilityPolicyUrl",
+            "rid": "ri.SourceEndpoint.stabilityPolicyUrl",
             "status": {
               "type": "active"
             },
@@ -2016,54 +2527,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "hayariDataPersistenceGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "hayariDataPersistenceGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.hayari-data-persistence-to-repository-anchor.CatalogEntry",
+          "objectTypeApiName": "CatalogEntry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "hayariDataPersistenceDomainItems",
+          "cardinality": "MANY",
+          "displayName": "hayariDataPersistenceDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.hayari-data-persistence-to-canonical-parent.CatalogEntry",
+          "objectTypeApiName": "CatalogEntry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiHayariData",
-    "description": "Ontology for the persistent observation layer of Wikimedia per-country pageview data captured by the hayari pipeline, tracking raw datoms, retrieval boundaries, and catalog metadata.",
-    "displayName": "Hayari Observed Data Layer",
+    "description": "Ontology for the DataLad-backed persistence layer of Wikimedia per-country pageview observations, governing raw datoms ingestion, catalog tracking, source endpoint verification, and retrieval boundary",
+    "displayName": "Hayari Data Persistence Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-hayari-data-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

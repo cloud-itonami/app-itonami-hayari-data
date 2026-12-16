@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordCountryObservation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    capturedAt: {
+      displayName: 'CapturedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     countryCode: {
       displayName: 'CountryCode';
       multiplicity: false;
@@ -57,13 +69,25 @@ export namespace recordCountryObservation {
       displayName: 'ObservationDate';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
-    pageviews: {
-      displayName: 'Pageviews';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pageviewCount: {
+      displayName: 'PageviewCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +104,13 @@ export namespace recordCountryObservation {
   };
 
   /**
-   * Record a single country-level pageview observation extracted from a raw datoms file.
+   * Create or update a country-level pageview observation, flagging whether the country fell below the API's 100-views-per-period threshold.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly countryCode: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -97,9 +125,13 @@ export namespace recordCountryObservation {
 
     readonly isBelowThreshold?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly observationDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly observationDate: ActionParam.PrimitiveType<'string'>;
 
-    readonly pageviews: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly pageviewCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace recordCountryObservation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a single country-level pageview observation extracted from a raw datoms file.
+     * Create or update a country-level pageview observation, flagging whether the country fell below the API's 100-views-per-period threshold.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordCountryObservation.Params,
@@ -124,12 +156,14 @@ export namespace recordCountryObservation {
 }
 
 /**
- * Record a single country-level pageview observation extracted from a raw datoms file.
+ * Create or update a country-level pageview observation, flagging whether the country fell below the API's 100-views-per-period threshold.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
  * @param {ActionParam.PrimitiveType<"string">} countryCode
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -137,15 +171,17 @@ export namespace recordCountryObservation {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isBelowThreshold]
- * @param {ActionParam.PrimitiveType<"timestamp">} observationDate
- * @param {ActionParam.PrimitiveType<"integer">} pageviews
+ * @param {ActionParam.PrimitiveType<"string">} observationDate
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} pageviewCount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordCountryObservation extends ActionDefinition<recordCountryObservation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordCountryObservation';
-    description: 'Record a single country-level pageview observation extracted from a raw datoms file.';
+    description: "Create or update a country-level pageview observation, flagging whether the country fell below the API's 100-views-per-period threshold.";
     displayName: 'Record Country Observation';
     modifiedEntities: {
       CountryPageviewObservation: {

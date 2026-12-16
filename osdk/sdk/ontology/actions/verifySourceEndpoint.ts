@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifySourceEndpoint {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    apiVersion: {
+      displayName: 'ApiVersion';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,20 +59,38 @@ export namespace verifySourceEndpoint {
       nullable: false;
       type: 'string';
     };
-    lastVerified: {
-      displayName: 'LastVerified';
+    isReachable: {
+      displayName: 'IsReachable';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    lastVerifiedAt: {
+      displayName: 'LastVerifiedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     retentionGuarantee: {
       displayName: 'RetentionGuarantee';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
     };
-    stabilityPolicy: {
-      displayName: 'StabilityPolicy';
+    stabilityPolicyUrl: {
+      displayName: 'StabilityPolicyUrl';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,9 +110,13 @@ export namespace verifySourceEndpoint {
   };
 
   /**
-   * Mark a source endpoint as verified as reachable and update the last verification timestamp.
+   * Perform a connectivity and schema check against the Wikimedia Analytics API endpoint, updating reachability status and last verification timestamp.
    */
   export interface Params {
+    readonly apiVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -95,11 +129,17 @@ export namespace verifySourceEndpoint {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastVerified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isReachable?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly retentionGuarantee: ActionParam.PrimitiveType<'boolean'>;
+    readonly lastVerifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly stabilityPolicy: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly retentionGuarantee?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly stabilityPolicyUrl: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +149,7 @@ export namespace verifySourceEndpoint {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a source endpoint as verified as reachable and update the last verification timestamp.
+     * Perform a connectivity and schema check against the Wikimedia Analytics API endpoint, updating reachability status and last verification timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifySourceEndpoint.Params,
@@ -124,28 +164,33 @@ export namespace verifySourceEndpoint {
 }
 
 /**
- * Mark a source endpoint as verified as reachable and update the last verification timestamp.
+ * Perform a connectivity and schema check against the Wikimedia Analytics API endpoint, updating reachability status and last verification timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} apiVersion
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} endpointUrl
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerified]
- * @param {ActionParam.PrimitiveType<"boolean">} retentionGuarantee
- * @param {ActionParam.PrimitiveType<"string">} stabilityPolicy
+ * @param {ActionParam.PrimitiveType<"boolean">} [isReachable]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerifiedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [retentionGuarantee]
+ * @param {ActionParam.PrimitiveType<"string">} stabilityPolicyUrl
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface verifySourceEndpoint extends ActionDefinition<verifySourceEndpoint.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifySourceEndpoint';
-    description: 'Mark a source endpoint as verified as reachable and update the last verification timestamp.';
+    description: 'Perform a connectivity and schema check against the Wikimedia Analytics API endpoint, updating reachability status and last verification timestamp.';
     displayName: 'Verify Source Endpoint';
     modifiedEntities: {
       SourceEndpoint: {

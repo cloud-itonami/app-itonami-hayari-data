@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,167 +34,147 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-hayari-data under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objRawDatomsFile = defineObject({
-  apiName: "RawDatomsFile",
-  displayName: "Raw Datoms File",
-  pluralDisplayName: "Raw Datoms Files",
-  description: "A single daily datoms EDN file stored in the DataLad dataset, representing one day of observed Wikimedia pageview data.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    observationDate: ts(),
-    filePath: str(),
-    byteSize: int(),
-    annexBackend: str(),
-    isAvailable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCountryPageviewObservation = defineObject({
-  apiName: "CountryPageviewObservation",
-  displayName: "Country Pageview Observation",
-  pluralDisplayName: "Country Pageview Observations",
-  description: "A single observed pageview record for a specific country on a specific date, as captured from the Wikimedia Analytics API.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    countryCode: str(),
-    pageviews: int(),
-    observationDate: ts(),
-    isBelowThreshold: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRetrievalBoundary = defineObject({
-  apiName: "RetrievalBoundary",
-  displayName: "Retrieval Boundary",
-  pluralDisplayName: "Retrieval Boundarys",
-  description: "A documented constraint on what data can be re-fetched from the upstream Wikimedia Analytics API, covering temporal and country-level limits.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    boundaryType: str(),
-    boundaryDescription: str(),
-    earliestDate: ts(),
-    affectedCountryCodes: str(),
-    isHardLimit: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objCatalogEntry = defineObject({
   apiName: "CatalogEntry",
   displayName: "Catalog Entry",
   pluralDisplayName: "Catalog Entrys",
-  description: "A metadata record in catalog.edn describing a dataset artifact, its provenance, and its role in the persistence layer.",
+  description: "A tracked entry in catalog.edn representing a known datoms file or logical dataset within the hayari-data persistence layer.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    entryName: str(),
+    catalogPath: str(),
     entryType: str(),
-    sourceEndpoint: str(),
-    lastUpdated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    syncStatus: str(),
+    lastSyncedAt: ts(),
+    byteSize: int(),
+    isAvailable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objManifestRecord = defineObject({
-  apiName: "ManifestRecord",
-  displayName: "Manifest Record",
-  pluralDisplayName: "Manifest Records",
-  description: "A record in manifest.edn tracking the git-annex state of a file, including its key, backend, and sync status.",
+export const objRawDatomsFile = defineObject({
+  apiName: "RawDatomsFile",
+  displayName: "Raw Datoms File",
+  pluralDisplayName: "Raw Datoms Files",
+  description: "A single dated .datoms.edn file containing raw Wikimedia pageview observations for a given day, persisted via git-annex.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    observationDate: str(),
     annexKey: str(),
-    backendId: str(),
-    syncStatus: str(),
-    lastSynced: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sha256Digest: str(),
+    byteSize: int(),
+    capturedAt: ts(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -201,27 +184,206 @@ export const objSourceEndpoint = defineObject({
   apiName: "SourceEndpoint",
   displayName: "Source Endpoint",
   pluralDisplayName: "Source Endpoints",
-  description: "An upstream data source endpoint (Wikimedia Analytics API) from which observations are retrieved, with its stability policy and known limitations.",
+  description: "A Wikimedia Analytics API endpoint used for pageview data retrieval, tracked for stability and availability.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     endpointUrl: str(),
-    stabilityPolicy: str(),
-    retentionGuarantee: bool(),
-    lastVerified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    apiVersion: str(),
+    stabilityPolicyUrl: str(),
+    lastVerifiedAt: ts(),
+    isReachable: bool(),
+    retentionGuarantee: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkContainsObservation = defineLink({
-  apiName: "containsObservation",
+export const objRetrievalBoundary = defineObject({
+  apiName: "RetrievalBoundary",
+  displayName: "Retrieval Boundary",
+  pluralDisplayName: "Retrieval Boundarys",
+  description: "A documented constraint on what data can be re-retrieved from upstream sources, covering both temporal and country-level dimensions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    boundaryType: str(),
+    temporalFloor: str(),
+    countryViewThreshold: int(),
+    documentedAt: ts(),
+    sourceReference: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objManifestRecord = defineObject({
+  apiName: "ManifestRecord",
+  displayName: "Manifest Record",
+  pluralDisplayName: "Manifest Records",
+  description: "An entry in manifest.edn tracking the synchronization state and metadata of a datoms file within the DataLad dataset.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    manifestPath: str(),
+    syncMode: str(),
+    remoteBackend: str(),
+    lastSyncedAt: ts(),
+    syncStatus: str(),
+    isSyncComplete: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCountryPageviewObservation = defineObject({
+  apiName: "CountryPageviewObservation",
+  displayName: "Country Pageview Observation",
+  pluralDisplayName: "Country Pageview Observations",
+  description: "A single observed pageview count for a country on a given date, captured from Wikimedia Analytics and persisted as raw datoms.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    countryCode: str(),
+    observationDate: str(),
+    pageviewCount: int(),
+    isBelowThreshold: bool(),
+    capturedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkCatalogEntryContainsRawDatomsFile = defineLink({
+  apiName: "catalogEntryContainsRawDatomsFile",
+  one: {
+    object: objCatalogEntry,
+    metadata: {
+      apiName: "rawDatomsFiles",
+      displayName: "rawDatomsFiles",
+      pluralDisplayName: "rawDatomsFiles",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRawDatomsFile,
+    metadata: {
+      apiName: "catalogEntry",
+      displayName: "catalogEntry",
+      pluralDisplayName: "catalogEntry",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkRawDatomsFileObservedFromSourceEndpoint = defineLink({
+  apiName: "rawDatomsFileObservedFromSourceEndpoint",
+  one: {
+    object: objRawDatomsFile,
+    metadata: {
+      apiName: "sourceEndpoints",
+      displayName: "sourceEndpoints",
+      pluralDisplayName: "sourceEndpoints",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSourceEndpoint,
+    metadata: {
+      apiName: "rawDatomsFile",
+      displayName: "rawDatomsFile",
+      pluralDisplayName: "rawDatomsFile",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSourceEndpointConstrainedByRetrievalBoundary = defineLink({
+  apiName: "sourceEndpointConstrainedByRetrievalBoundary",
+  one: {
+    object: objSourceEndpoint,
+    metadata: {
+      apiName: "retrievalBoundaries",
+      displayName: "retrievalBoundaries",
+      pluralDisplayName: "retrievalBoundaries",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRetrievalBoundary,
+    metadata: {
+      apiName: "sourceEndpoint",
+      displayName: "sourceEndpoint",
+      pluralDisplayName: "sourceEndpoint",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkManifestRecordTracksCatalogEntry = defineLink({
+  apiName: "manifestRecordTracksCatalogEntry",
+  one: {
+    object: objManifestRecord,
+    metadata: {
+      apiName: "catalogEntries",
+      displayName: "catalogEntries",
+      pluralDisplayName: "catalogEntries",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCatalogEntry,
+    metadata: {
+      apiName: "manifestRecord",
+      displayName: "manifestRecord",
+      pluralDisplayName: "manifestRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkRawDatomsFileContainsObservations = defineLink({
+  apiName: "rawDatomsFileContainsObservations",
   one: {
     object: objRawDatomsFile,
     metadata: {
@@ -234,175 +396,72 @@ export const linkContainsObservation = defineLink({
   toMany: {
     object: objCountryPageviewObservation,
     metadata: {
-      apiName: "containingFile",
-      displayName: "containingFile",
-      pluralDisplayName: "containingFile",
+      apiName: "rawDatomsFile",
+      displayName: "rawDatomsFile",
+      pluralDisplayName: "rawDatomsFile",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkConstrainsRetrieval = defineLink({
-  apiName: "constrainsRetrieval",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "hayariDataPersistenceToRepositoryAnchor",
   one: {
-    object: objRetrievalBoundary,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "constrainingBoundaries",
-      displayName: "constrainingBoundaries",
-      pluralDisplayName: "constrainingBoundaries",
+      apiName: "hayariDataPersistenceGovernedRecords",
+      displayName: "hayariDataPersistenceGovernedRecords",
+      pluralDisplayName: "hayariDataPersistenceGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSourceEndpoint,
-    metadata: {
-      apiName: "constrainedEndpoint",
-      displayName: "constrainedEndpoint",
-      pluralDisplayName: "constrainedEndpoint",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkTracksFileState = defineLink({
-  apiName: "tracksFileState",
-  one: {
-    object: objManifestRecord,
-    metadata: {
-      apiName: "manifestRecords",
-      displayName: "manifestRecords",
-      pluralDisplayName: "manifestRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objRawDatomsFile,
-    metadata: {
-      apiName: "trackedFile",
-      displayName: "trackedFile",
-      pluralDisplayName: "trackedFile",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkCatalogsEndpoint = defineLink({
-  apiName: "catalogsEndpoint",
-  one: {
     object: objCatalogEntry,
     metadata: {
-      apiName: "catalogEntries",
-      displayName: "catalogEntries",
-      pluralDisplayName: "catalogEntries",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objSourceEndpoint,
-    metadata: {
-      apiName: "catalogedEndpoint",
-      displayName: "catalogedEndpoint",
-      pluralDisplayName: "catalogedEndpoint",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkAffectsObservation = defineLink({
-  apiName: "affectsObservation",
+export const linkToCanonicalParent = defineLink({
+  apiName: "hayariDataPersistenceToCanonicalParent",
   one: {
-    object: objRetrievalBoundary,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "affectingBoundaries",
-      displayName: "affectingBoundaries",
-      pluralDisplayName: "affectingBoundaries",
+      apiName: "hayariDataPersistenceDomainItems",
+      displayName: "hayariDataPersistenceDomainItems",
+      pluralDisplayName: "hayariDataPersistenceDomainItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCountryPageviewObservation,
+    object: objCatalogEntry,
     metadata: {
-      apiName: "affectedObservation",
-      displayName: "affectedObservation",
-      pluralDisplayName: "affectedObservation",
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterRawDatomsFile = defineCreateObjectAction({
   objectType: objRawDatomsFile,
   apiName: "register-raw-datoms-file",
   displayName: "Register Raw Datoms File",
-  description: "Register a new daily datoms file into the ontology, recording its observation date, path, and git-annex metadata.",
+  description: "Register a newly captured .datoms.edn file into the ontology, computing its SHA-256 digest and linking it to the appropriate catalog entry and source endpoint.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    observationDate: reqTs(),
-    filePath: reqStr(),
-    byteSize: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordCountryObservation = defineCreateObjectAction({
-  objectType: objCountryPageviewObservation,
-  apiName: "record-country-observation",
-  displayName: "Record Country Observation",
-  description: "Record a single country-level pageview observation extracted from a raw datoms file.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    countryCode: reqStr(),
-    pageviews: reqInt(),
-    observationDate: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDocumentRetrievalBoundary = defineCreateObjectAction({
-  objectType: objRetrievalBoundary,
-  apiName: "document-retrieval-boundary",
-  displayName: "Document Retrieval Boundary",
-  description: "Document a newly discovered constraint on data retrievability from the upstream source.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    boundaryType: reqStr(),
-    boundaryDescription: reqStr(),
-    earliestDate: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionUpdateManifestSyncStatus = defineCreateObjectAction({
-  objectType: objManifestRecord,
-  apiName: "update-manifest-sync-status",
-  displayName: "Update Manifest Sync Status",
-  description: "Update the sync status of a manifest record after a git-annex sync operation.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
+    observationDate: reqStr(),
     annexKey: reqStr(),
-    backendId: reqStr(),
-    syncStatus: reqStr(),
+    sha256Digest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -415,13 +474,70 @@ export const actionVerifySourceEndpoint = defineCreateObjectAction({
   objectType: objSourceEndpoint,
   apiName: "verify-source-endpoint",
   displayName: "Verify Source Endpoint",
-  description: "Mark a source endpoint as verified as reachable and update the last verification timestamp.",
+  description: "Perform a connectivity and schema check against the Wikimedia Analytics API endpoint, updating reachability status and last verification timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     endpointUrl: reqStr(),
-    stabilityPolicy: reqStr(),
-    retentionGuarantee: reqBool(),
+    apiVersion: reqStr(),
+    stabilityPolicyUrl: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionUpdateManifestSyncStatus = defineCreateObjectAction({
+  objectType: objManifestRecord,
+  apiName: "update-manifest-sync-status",
+  displayName: "Update Manifest Sync Status",
+  description: "Record the outcome of a git-annex sync operation against the remote backend, updating sync status, completion flag, and timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    manifestPath: reqStr(),
+    syncMode: reqStr(),
+    remoteBackend: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecordCountryObservation = defineCreateObjectAction({
+  objectType: objCountryPageviewObservation,
+  apiName: "record-country-observation",
+  displayName: "Record Country Observation",
+  description: "Create or update a country-level pageview observation, flagging whether the country fell below the API's 100-views-per-period threshold.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    countryCode: reqStr(),
+    observationDate: reqStr(),
+    pageviewCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDocumentRetrievalBoundary = defineCreateObjectAction({
+  objectType: objRetrievalBoundary,
+  apiName: "document-retrieval-boundary",
+  displayName: "Document Retrieval Boundary",
+  description: "Create or update a documented retrieval boundary constraint, specifying temporal floor or country view threshold with upstream source citation.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    boundaryType: reqStr(),
+    temporalFloor: reqStr(),
+    countryViewThreshold: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
