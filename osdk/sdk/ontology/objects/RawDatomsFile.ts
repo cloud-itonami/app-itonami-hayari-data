@@ -1,8 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { CatalogEntry } from './CatalogEntry.js';
+import type { SourceEndpoint } from './SourceEndpoint.js';
 import type { CountryPageviewObservation } from './CountryPageviewObservation.js';
-import type { ManifestRecord } from './ManifestRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +19,54 @@ import type {
 
 export namespace RawDatomsFile {
   export type PropertyKeys =
-    | 'annexBackend'
+    | 'annexKey'
     | 'byteSize'
+    | 'canonicalTargetId'
+    | 'capturedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'filePath'
     | 'governanceStatus'
-    | 'isAvailable'
+    | 'isVerified'
     | 'observationDate'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sha256Digest'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly catalogEntry: $SingleLinkAccessor<CatalogEntry>;
     readonly observations: CountryPageviewObservation.ObjectSet;
-    readonly trackedFile: $SingleLinkAccessor<ManifestRecord>;
+    readonly sourceEndpoints: SourceEndpoint.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AnnexBackend'
+     *   display name: 'AnnexKey'
      */
-    readonly annexBackend: $PropType['string'] | undefined;
+    readonly annexKey: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ByteSize'
      */
     readonly byteSize: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapturedAt'
+     */
+    readonly capturedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +94,39 @@ export namespace RawDatomsFile {
     /**
      *   property status: active
      *
-     *   display name: 'FilePath'
-     */
-    readonly filePath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsAvailable'
+     *   display name: 'IsVerified'
      */
-    readonly isAvailable: $PropType['boolean'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ObservationDate'
      */
-    readonly observationDate: $PropType['timestamp'] | undefined;
+    readonly observationDate: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Sha256Digest'
+     */
+    readonly sha256Digest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +169,7 @@ export interface RawDatomsFile extends $ObjectTypeDefinition {
     strictProps: RawDatomsFile.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RawDatomsFile';
-    description: 'A single daily datoms EDN file stored in the DataLad dataset, representing one day of observed Wikimedia pageview data.';
+    description: 'A single dated .datoms.edn file containing raw Wikimedia pageview observations for a given day, persisted via git-annex.';
     displayName: 'Raw Datoms File';
     icon: {
       type: 'blueprint';
@@ -148,14 +178,15 @@ export interface RawDatomsFile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      catalogEntry: $ObjectMetadata.Link<CatalogEntry, false>;
       observations: $ObjectMetadata.Link<CountryPageviewObservation, true>;
-      trackedFile: $ObjectMetadata.Link<ManifestRecord, false>;
+      sourceEndpoints: $ObjectMetadata.Link<SourceEndpoint, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +195,27 @@ export interface RawDatomsFile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AnnexBackend'
+       *   display name: 'AnnexKey'
        */
-      annexBackend: $PropertyDef<'string', 'nullable', 'single'>;
+      annexKey: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ByteSize'
        */
       byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapturedAt'
+       */
+      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +243,39 @@ export interface RawDatomsFile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FilePath'
-       */
-      filePath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsAvailable'
+       *   display name: 'IsVerified'
        */
-      isAvailable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ObservationDate'
        */
-      observationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      observationDate: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Sha256Digest'
+       */
+      sha256Digest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,23 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace documentRetrievalBoundary {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    affectedCountryCodes: {
-      displayName: 'AffectedCountryCodes';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    boundaryDescription: {
-      displayName: 'BoundaryDescription';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     boundaryType: {
       displayName: 'BoundaryType';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    countryViewThreshold: {
+      displayName: 'CountryViewThreshold';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,10 +35,10 @@ export namespace documentRetrievalBoundary {
       nullable: false;
       type: 'timestamp';
     };
-    earliestDate: {
-      displayName: 'EarliestDate';
+    documentedAt: {
+      displayName: 'DocumentedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -65,11 +65,29 @@ export namespace documentRetrievalBoundary {
       nullable: false;
       type: 'string';
     };
-    isHardLimit: {
-      displayName: 'IsHardLimit';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceReference: {
+      displayName: 'SourceReference';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    temporalFloor: {
+      displayName: 'TemporalFloor';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,18 +104,18 @@ export namespace documentRetrievalBoundary {
   };
 
   /**
-   * Document a newly discovered constraint on data retrievability from the upstream source.
+   * Create or update a documented retrieval boundary constraint, specifying temporal floor or country view threshold with upstream source citation.
    */
   export interface Params {
-    readonly affectedCountryCodes?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly boundaryDescription: ActionParam.PrimitiveType<'string'>;
-
     readonly boundaryType: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly countryViewThreshold: ActionParam.PrimitiveType<'integer'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly earliestDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly documentedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -107,7 +125,13 @@ export namespace documentRetrievalBoundary {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isHardLimit?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceReference?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly temporalFloor: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace documentRetrievalBoundary {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Document a newly discovered constraint on data retrievability from the upstream source.
+     * Create or update a documented retrieval boundary constraint, specifying temporal floor or country view threshold with upstream source citation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: documentRetrievalBoundary.Params,
@@ -132,29 +156,32 @@ export namespace documentRetrievalBoundary {
 }
 
 /**
- * Document a newly discovered constraint on data retrievability from the upstream source.
+ * Create or update a documented retrieval boundary constraint, specifying temporal floor or country view threshold with upstream source citation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [affectedCountryCodes]
- * @param {ActionParam.PrimitiveType<"string">} boundaryDescription
  * @param {ActionParam.PrimitiveType<"string">} boundaryType
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} countryViewThreshold
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} earliestDate
+ * @param {ActionParam.PrimitiveType<"timestamp">} [documentedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isHardLimit]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceReference]
+ * @param {ActionParam.PrimitiveType<"string">} temporalFloor
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface documentRetrievalBoundary extends ActionDefinition<documentRetrievalBoundary.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'documentRetrievalBoundary';
-    description: 'Document a newly discovered constraint on data retrievability from the upstream source.';
+    description: 'Create or update a documented retrieval boundary constraint, specifying temporal floor or country view threshold with upstream source citation.';
     displayName: 'Document Retrieval Boundary';
     modifiedEntities: {
       RetrievalBoundary: {

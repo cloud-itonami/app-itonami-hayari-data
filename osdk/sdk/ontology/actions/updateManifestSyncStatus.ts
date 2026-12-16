@@ -11,16 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateManifestSyncStatus {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    annexKey: {
-      displayName: 'AnnexKey';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    backendId: {
-      displayName: 'BackendId';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,16 +47,52 @@ export namespace updateManifestSyncStatus {
       nullable: false;
       type: 'string';
     };
-    lastSynced: {
-      displayName: 'LastSynced';
+    isSyncComplete: {
+      displayName: 'IsSyncComplete';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    lastSyncedAt: {
+      displayName: 'LastSyncedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
+    manifestPath: {
+      displayName: 'ManifestPath';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    remoteBackend: {
+      displayName: 'RemoteBackend';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    syncMode: {
+      displayName: 'SyncMode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     syncStatus: {
       displayName: 'SyncStatus';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,12 +110,10 @@ export namespace updateManifestSyncStatus {
   };
 
   /**
-   * Update the sync status of a manifest record after a git-annex sync operation.
+   * Record the outcome of a git-annex sync operation against the remote backend, updating sync status, completion flag, and timestamp.
    */
   export interface Params {
-    readonly annexKey: ActionParam.PrimitiveType<'string'>;
-
-    readonly backendId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,9 +125,21 @@ export namespace updateManifestSyncStatus {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastSynced?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isSyncComplete?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly syncStatus: ActionParam.PrimitiveType<'string'>;
+    readonly lastSyncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly manifestPath: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly remoteBackend: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly syncMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly syncStatus?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +149,7 @@ export namespace updateManifestSyncStatus {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Update the sync status of a manifest record after a git-annex sync operation.
+     * Record the outcome of a git-annex sync operation against the remote backend, updating sync status, completion flag, and timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateManifestSyncStatus.Params,
@@ -124,28 +164,33 @@ export namespace updateManifestSyncStatus {
 }
 
 /**
- * Update the sync status of a manifest record after a git-annex sync operation.
+ * Record the outcome of a git-annex sync operation against the remote backend, updating sync status, completion flag, and timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} annexKey
- * @param {ActionParam.PrimitiveType<"string">} backendId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSynced]
- * @param {ActionParam.PrimitiveType<"string">} syncStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isSyncComplete]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncedAt]
+ * @param {ActionParam.PrimitiveType<"string">} manifestPath
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} remoteBackend
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} syncMode
+ * @param {ActionParam.PrimitiveType<"string">} [syncStatus]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateManifestSyncStatus extends ActionDefinition<updateManifestSyncStatus.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateManifestSyncStatus';
-    description: 'Update the sync status of a manifest record after a git-annex sync operation.';
+    description: 'Record the outcome of a git-annex sync operation against the remote backend, updating sync status, completion flag, and timestamp.';
     displayName: 'Update Manifest Sync Status';
     modifiedEntities: {
       ManifestRecord: {
